@@ -1,29 +1,30 @@
-To-Do List Web App
+# To-do list
 
-A clean, responsive, and accessible To-Do List app built with HTML, Tailwind CSS, and JavaScript. Keep track of your tasks with a modern interface and persistent storage in localStorage.
+A small to-do list that lives in your browser, designed as a yellow sticky note. Built with HTML, Tailwind CSS and plain JavaScript, no frameworks and no backend.
 
-Features
+Live demo: https://reandrea.github.io/todo/
 
-✅ Add, edit, and delete tasks
+## Features
 
-✅ Mark tasks as completed with a click
+- Add, edit and delete tasks; mark them as done with a pen stroke
+- Filters: all, to do, done (the choice is remembered)
+- Counter of tasks to do and done
+- Confirmation before clearing the whole list
+- Italian or English, chosen automatically from the browser language
+- Tasks are saved in `localStorage`: nothing is sent anywhere
+- Accessible: fully usable with the keyboard, visible focus, screen reader labels, 44px touch targets
+- Respects `prefers-reduced-motion`
 
-✅ Clear all tasks at once
+## Run it
 
-✅ Keyboard-friendly with Enter key support
+Open `index.html` in a browser, or serve the folder with any static server.
 
-✅ Responsive design for mobile, tablet, and desktop
+## Edit the styles
 
-✅ Lightweight SVG icons for actions
+The CSS is generated with Tailwind CSS v4 from `src/css/input.css`:
 
-Quick Start
+```bash
+npx @tailwindcss/cli -i ./src/css/input.css -o ./src/css/output.css --minify
+```
 
-1. Clone the repo:
-
-2. git clone https://github.com/sepherd/todo.git
-
-3. Open index.html in your browser
-
-4. You can also use the live demo hosted on GitHub Pages: https://sepherd.github.io/todo/
-
-Start managing your tasks!
+Fonts (Caveat and Nunito, SIL Open Font License) are self-hosted in `src/font/`. Icons by [Font Awesome](https://fontawesome.com/).

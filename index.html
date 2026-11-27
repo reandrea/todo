@@ -4,45 +4,69 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description" content="Modern To-Do application built with vanilla JavaScript, featuring task creation, editing, local storage persistence, smooth transitions and accessibility-focused UI.">
+	<title data-i18n="docTitle">To-do list</title>
+	<meta name="description" data-i18n-content="docDescription"
+		content="A simple to-do list that lives in your browser: add, edit, complete and filter your tasks. Nothing is sent anywhere.">
+	<meta name="theme-color" content="#DCE4EC">
+	<link rel="icon" type="image/svg+xml" href="src/img/favicon.svg">
+	<link rel="preload" href="src/font/Nunito.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="src/font/Caveat.woff2" as="font" type="font/woff2" crossorigin>
 	<link href="src/css/output.css" rel="stylesheet">
-	<title>To-Do List</title>
 </head>
 
-<body class="min-h-screen px-4 pt-12 pb-8 md:pt-16 md:px-0 bg-linear-to-bl from-start to-end text-text-color overflow-y-scroll">
-	<div id="main" class="w-full md:max-w-2xl md:mx-auto p-4 md:p-8 bg-background flex flex-col justify-start gap-2 md:gap-4 rounded-xl">
-		<div id="title"	class="w-full flex items-center justify-center md:justify-start text-3xl md:text-4xl font-bold gap-2">
-			<h1 class="">To-Do List</h1>
-			<svg class="inline size-[1.5em] text-accent">
-				<use href="./src/svg/icons.svg#logo"></use>
-			</svg>
-		</div>
-		<div id="inputSection" class="w-full flex flex-col items-start justify-between gap-2 text-lg md:text-2xl mt-4">
-			<div class="w-full h-10 md:h-12 flex items-center justify-between gap-2 mt-2">
-				<label for="taskInput" class="sr-only">Add a new task</label>
-				<input type="text" class="w-full py-2 focus:outline-none text-text-color box-border border-2 rounded-lg border-transparent transition-colors duration-300"
-					placeholder="Add a new task" id="taskInput" aria-describedby="counter" autocomplete="off" oninput="counter.value = 100 - this.value.length">
-				<div class="counter h-full w-10 md:w-12 bg-counter text-white text-xs md:text-sm rounded-md grid place-items-center"><output id="counter" aria-live="polite" aria-atomic="true"></output></div>
+<body class="min-h-dvh px-4 pt-14 pb-10 sm:pt-20">
+	<main class="note mx-auto w-full max-w-[560px] px-5 pt-8 pb-7 sm:px-8 sm:pt-9">
+		<header>
+			<h1 class="font-hand text-5xl font-bold leading-none sm:text-6xl" data-i18n="title">My list</h1>
+			<p id="summary" class="mt-1 font-hand text-2xl text-pen" aria-live="polite"></p>
+		</header>
+
+		<form id="addForm" class="add-form mt-6" novalidate>
+			<label for="taskInput" class="sr-only" data-i18n="newTaskLabel">New task</label>
+			<input type="text" id="taskInput" autocomplete="off" aria-describedby="formError counter"
+				data-i18n-placeholder="placeholder" placeholder="What needs doing?">
+			<output id="counter" class="flex-none text-sm font-semibold text-ink-soft" hidden></output>
+			<button type="submit" id="addTaskBtn"
+				class="pill flex-none bg-ink text-note hover:bg-pen hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+				data-i18n="add">Add</button>
+		</form>
+		<p id="formError" class="mt-2 text-sm font-semibold text-danger" role="alert" hidden></p>
+
+		<div id="toolbar" class="mt-5 mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2" hidden>
+			<div class="flex gap-4" role="group" data-i18n-aria-label="filterLabel" aria-label="Show">
+				<button type="button" class="filter" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+				<button type="button" class="filter" data-filter="active" aria-pressed="false" data-i18n="filterActive">To do</button>
+				<button type="button" class="filter" data-filter="done" aria-pressed="false" data-i18n="filterDone">Done</button>
 			</div>
-			<button type="button" id="addTaskBtn" class="w-full p-2 bg-accent text-white rounded-lg hover:bg-accent-hover cursor-pointer active:scale-95 transition-transform duration-150" aria-label="Add Task">
-				Add Task
-			</button>
+			<button type="button" id="clearBtn" class="py-1.5 font-semibold text-danger underline underline-offset-4 cursor-pointer"
+				data-i18n="clear">Clear list</button>
 		</div>
-		<div id="tasksContainer" class="w-full">
-			<ul id="tasksList" class="text-base md:text-lg flex flex-col gap-4 w-full"
-				aria-label="Tasks List">
-			</ul>
-			<button type="button" id="clearTasksBtn" aria-label="Clear all tasks" class="w-full text-lg md:text-2xl bg-cancel text-white rounded-lg hover:bg-cancel-hover opacity-0 scale-95 pointer-events-none transition-all duration-300" aria-label="Clear All Tasks">
-				Clear All Tasks
-			</button>
+
+		<ul id="tasksList" class="flex flex-col" data-i18n-aria-label="listLabel" aria-label="Tasks"></ul>
+		<p id="emptyState" class="py-6 text-ink-soft" hidden></p>
+	</main>
+
+	<footer class="mx-auto mt-10 max-w-[560px] space-y-1 text-center text-sm text-wall-ink">
+		<p data-i18n="privacy">Your tasks stay only in this browser. Nothing is sent anywhere.</p>
+		<p>
+			<span data-i18n="builtBy">Built by</span>
+			<a href="https://andrearecce.it/" target="_blank" rel="me noopener noreferrer" class="font-semibold text-pen-dark underline underline-offset-2">Andrea Recce</a>.
+			<a href="https://github.com/reandrea/todo" target="_blank" rel="noopener noreferrer" class="font-semibold text-pen-dark underline underline-offset-2" data-i18n="source">Source code</a>.
+			<span data-i18n="icons">Icons by</span>
+			<a href="https://fontawesome.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-pen-dark underline underline-offset-2">Font Awesome</a>.
+		</p>
+	</footer>
+
+	<dialog id="confirmDialog" class="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+		<h2 id="confirmTitle" class="font-hand text-4xl font-bold leading-none" data-i18n="confirmTitle">Tear off the note?</h2>
+		<p id="confirmText" class="mt-3 mb-5 text-ink-soft"></p>
+		<div class="flex justify-end gap-2.5">
+			<button type="button" value="cancel" data-dialog="cancel" class="pill bg-black/5 hover:bg-black/10" data-i18n="cancel">Cancel</button>
+			<button type="button" value="confirm" data-dialog="confirm" class="pill bg-danger text-white hover:bg-[#8F1C13]" data-i18n="confirmClear">Clear</button>
 		</div>
-		<div id="footer" class="w-full p-2 mt-2 md:mt-4 text-center text-xs md:text-sm flex flex-col gap-2 text-text-color/70">
-			<p>Your tasks are saved only in your browser. No data is sent anywhere.</p>
-			<p>&copy; 2026 - Built by <a href="https://andrearecce.it/" target="_blank" rel="me noopener noreferrer" class="text-accent hover:text-accent-hover hover:underline">Andrea Recce</a> - <a href="https://github.com/Sepherd/todo" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-accent-hover hover:underline">GitHub Repository</a></p>
-			<p>Icons by <a href="https://fontawesome.com/" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-accent-hover hover:underline">FontAwesome</a></p>
-		</div>
-	</div>
-	<script src="src/js/app.js"></script>
+	</dialog>
+
+	<script src="src/js/app.js" defer></script>
 </body>
 
 </html>

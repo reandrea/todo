@@ -1,24 +1,276 @@
 @import "tailwindcss";
 
+/* =================================================================
+   POST-IT
+   Un foglietto giallo appeso al muro, scritto a biro blu.
+   Contrasti verificati WCAG AA sul giallo e sul muro.
+   ================================================================= */
 @theme {
-    --color-background: var(--color-slate-300);
-    --color-start: var(--color-slate-700);
-    --color-end: var(--color-slate-900);
-    --color-text-color: var(--color-zinc-700);
-    --color-caret-hover: var(--color-zinc-900);
-    --color-accent: var(--color-sky-600);
-    --color-accent-hover: var(--color-sky-700);
-    --color-accent-active: var(--color-sky-800);
-    --color-cancel: var(--color-red-600);
-    --color-cancel-hover: var(--color-red-700);
-    --color-cancel-active: var(--color-red-800);
-    --color-check: var(--color-emerald-700);
-    --color-check-hover: var(--color-emerald-800);
-    --color-border: var(--color-slate-400);
-    --color-counter: var(--color-slate-500);
+    --color-wall: #DCE4EC;        /* sfondo pagina */
+    --color-wall-ink: #3F4F63;    /* testo sul muro (6.6:1) */
+    --color-note: #FFE873;        /* foglietto */
+    --color-note-edge: #F2D94F;   /* bordo inferiore del foglietto */
+    --color-ink: #26251F;         /* testo principale (13:1 sul giallo) */
+    --color-ink-soft: #5C5843;    /* testo secondario (6:1 sul giallo) */
+    --color-pen: #1D4ED8;         /* biro blu: azioni, spunte, pennarello */
+    --color-pen-dark: #1E3FAE;
+    --color-danger: #B42318;
+
+    --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+    --font-sans: 'Nunito', 'Segoe UI', 'Roboto', 'Arial', sans-serif;
 }
 
-#main {
-    overflow: hidden;
-    transition: height 0.3s ease-in-out;
+@font-face {
+    font-family: 'Caveat';
+    src: url('../font/Caveat.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Nunito';
+    src: url('../font/Nunito.woff2') format('woff2');
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+    }
+
+    body {
+        background-color: var(--color-wall);
+        color: var(--color-ink);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-pen);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* Il foglietto */
+    .note {
+        position: relative;
+        background: var(--color-note);
+        transform: rotate(-1deg);
+        box-shadow: 0 2px 0 var(--color-note-edge), 0 24px 40px -20px rgba(38, 37, 31, 0.45);
+    }
+
+    /* Striscia di nastro adesivo */
+    .note::before {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 110px;
+        height: 28px;
+        transform: translateX(-50%) rotate(2deg);
+        background: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Campo di inserimento: una riga scritta sul foglio */
+    .add-form {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-bottom: 2px solid var(--color-ink);
+        padding-bottom: 0.375rem;
+        transition: border-color 0.2s;
+    }
+
+    .add-form:focus-within {
+        border-color: var(--color-pen);
+    }
+
+    .add-form.is-invalid {
+        border-color: var(--color-danger);
+    }
+
+    .add-form input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: 0;
+        outline: none;
+        font: inherit;
+        font-size: 1.125rem;
+        padding: 0.375rem 0;
+    }
+
+    .add-form input::placeholder {
+        color: var(--color-ink-soft);
+    }
+
+    /* Pulsante a pillola */
+    .pill {
+        border-radius: 999px;
+        font-weight: 700;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Filtri: la voce attiva è sottolineata con l'evidenziatore blu */
+    .filter {
+        padding: 0.375rem 0;
+        font-weight: 600;
+        color: var(--color-ink-soft);
+        cursor: pointer;
+    }
+
+    .filter[aria-pressed="true"] {
+        color: var(--color-ink);
+        background: linear-gradient(transparent 62%, rgba(29, 78, 216, 0.25) 62%);
+    }
+
+    /* Casella disegnata a mano, dentro un'area di tocco di 44px */
+    .check-btn {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin: -0.5rem 0 -0.5rem -0.5rem;
+        cursor: pointer;
+    }
+
+    .check {
+        position: relative;
+        width: 1.625rem;
+        height: 1.625rem;
+        border: 2.5px solid var(--color-ink);
+        border-radius: 5px 7px 4px 6px;
+    }
+
+    .check::after {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 0;
+        width: 9px;
+        height: 15px;
+        border: solid var(--color-pen);
+        border-width: 0 3.5px 3.5px 0;
+        transform: rotate(40deg) scale(0);
+        transition: transform 0.2s ease-out;
+    }
+
+    .task.is-done .check::after {
+        transform: rotate(40deg) scale(1);
+    }
+
+    /* La checkbox vera è nascosta (sr-only): il focus da tastiera si vede sulla casella disegnata */
+    .check-btn input:focus-visible + .check {
+        outline: 3px solid var(--color-pen);
+        outline-offset: 3px;
+    }
+
+    /* Testo dell'attività. Quando è fatta, un tratto di pennarello lo attraversa
+       riga per riga (lo sfondo si ripete su ogni riga con box-decoration-break). */
+    .task-text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        padding-top: 0.125rem;
+    }
+
+    .task-text span {
+        background-image: linear-gradient(rgba(29, 78, 216, 0.55), rgba(29, 78, 216, 0.55));
+        background-repeat: no-repeat;
+        background-position: 0 58%;
+        background-size: 0 0.4em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        transition: background-size 0.35s ease-out;
+    }
+
+    .task.is-done .task-text {
+        color: var(--color-ink-soft);
+    }
+
+    .task.is-done .task-text span {
+        background-size: 100% 0.4em;
+    }
+
+    .icon-btn {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 999px;
+        color: var(--color-ink-soft);
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+        background: rgba(38, 37, 31, 0.08);
+        color: var(--color-ink);
+    }
+
+    .icon-btn.is-danger:hover {
+        color: var(--color-danger);
+    }
+
+    .edit-input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        border: 0;
+        border-bottom: 2px solid var(--color-pen);
+        background: rgba(255, 255, 255, 0.55);
+        padding: 0.25rem 0.5rem;
+        outline: none;
+    }
+
+    .edit-input.is-invalid {
+        border-color: var(--color-danger);
+    }
+
+    /* Nuova attività: compare scrivendosi sul foglio */
+    .task.is-new {
+        animation: task-in 0.35s ease-out;
+    }
+
+    @keyframes task-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+    }
+
+    /* Dialog di conferma */
+    .confirm {
+        margin: auto;
+        border: 0;
+        padding: 1.625rem;
+        max-width: 22rem;
+        width: calc(100% - 2.5rem);
+        background: #fff;
+        color: var(--color-ink);
+        transform: rotate(1deg);
+        box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+    }
+
+    .confirm::backdrop {
+        background: rgba(38, 50, 66, 0.4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
